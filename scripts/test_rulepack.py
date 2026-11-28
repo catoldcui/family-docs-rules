@@ -1,0 +1,241 @@
+"""规则仓库测试：全部在 .tmp/ 下的临时仓库里跑，不碰真实 v1/，密钥用临时生成的测试密钥。
+
+运行：scripts/test_all.sh（日志写 .tmp/）
+"""
+import base64
+import copy
+import json
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+import rulepack as rp  # noqa: E402
+
+TMP_BASE = REPO / ".tmp"
+
+
+def run(script, *args, check=None):
+    p = subprocess.run([sys.executable, str(HERE / script), *map(str, args)], capture_output=True, text=True)
+    if check is not None:
+        assert p.returncode == check, f"{script} {args} 退出码 {p.returncode}\n{p.stdout}\n{p.stderr}"
+    return p
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        TMP_BASE.mkdir(exist_ok=True)
+        self.root = Path(tempfile.mkdtemp(prefix="t-", dir=TMP_BASE))
+        (self.root / "rules").mkdir()
+        shutil.copy(REPO / "rules/rulepack.json", self.root / "rules/rulepack.json")
+        self.src = self.root / "rules/rulepack.json"
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        run("gen_test_key.py", "--root", self.root, check=0)
+        self.key = self.root / ".devkeys/TEST-ONLY.key"
+        self.pub = self.root / ".devkeys/TEST-ONLY.pub"
+
+    def pack(self):
+        return json.loads(self.src.read_text())
+
+    def write_pack(self, pack):
+        self.src.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n")
+
+    def sign(self, key=None):
+        return run("sign.py", "--key", key or self.key, "--root", self.root)
+
+    def live(self):
+        return self.root / "v1/rulepack.signed.json"
+
+    def verify(self, file=None, pub=None, *extra):
+        return run("verify.py", "--pubkey", pub or self.pub, *(["--current", extra[0]] if extra else []),
+                   *( [file] if file else [self.live()]))
+
+
+class SignVerify(Base):
+    def test_sign_then_verify(self):
+        p = self.sign()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(self.live().exists())
+        ver = self.pack()["pack_version"]
+        self.assertEqual(self.live().read_bytes(), (self.root / f"v1/archive/{ver}.signed.json").read_bytes())
+        v = self.verify()
+        self.assertEqual(v.returncode, 0, v.stderr)
+        self.assertIn(f"pack_version={ver}", v.stdout)
+        self.assertIn(f"规则 {len(self.pack()['rules'])} 条", v.stdout)
+
+    def test_envelope_shape_matches_contract(self):
+        self.sign()
+        env = json.loads(self.live().read_text())
+        self.assertEqual(set(env), {"payload", "signature"})
+        # payload 是源文件原始字节的 base64；签名 64 字节
+        self.assertEqual(base64.b64decode(env["payload"], validate=True), self.src.read_bytes())
+        self.assertEqual(len(base64.b64decode(env["signature"], validate=True)), 64)
+
+    def test_private_key_never_printed(self):
+        seed = [l for l in self.key.read_text().splitlines() if not l.startswith("#")][0]
+        p = self.sign()
+        self.assertNotIn(seed, p.stdout + p.stderr)
+        g = run("gen_test_key.py", "--root", self.root, "--force")
+        self.assertNotIn(seed, g.stdout + g.stderr)
+        new_seed = [l for l in self.key.read_text().splitlines() if not l.startswith("#")][0]
+        self.assertNotIn(new_seed, g.stdout + g.stderr)
+
+    def test_test_key_files_marked_and_ignored(self):
+        self.assertIn("TEST-ONLY", self.key.name)
+        self.assertTrue(self.key.read_text().startswith("# TEST ONLY"))
+        self.assertTrue(self.pub.read_text().startswith("# TEST ONLY"))
+        self.assertEqual(self.key.stat().st_mode & 0o777, 0o600)
+        for rel in (".devkeys/TEST-ONLY.key", ".tmp/x"):
+            r = subprocess.run(["git", "-C", str(REPO), "check-ignore", "-q", rel])
+            self.assertEqual(r.returncode, 0, f"{rel} 没被 .gitignore 忽略")
+
+    def test_next_version_accepted_after_first(self):
+        self.sign()
+        p = self.pack()
+        p["pack_version"] = "2026.11.25-2"
+        self.write_pack(p)
+        s = self.sign()
+        self.assertEqual(s.returncode, 0, s.stderr)
+        self.assertEqual(self.verify().returncode, 0)
+        self.assertTrue((self.root / "v1/archive/2026.11.25-2.signed.json").exists())
+        self.assertTrue((self.root / "v1/archive/2026.11.25-1.signed.json").exists())
+
+
+class Rejections(Base):
+    def assertRejected(self, p, msg=None):
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        if msg:
+            self.assertIn(msg, p.stderr)
+
+    def test_tampered_payload_any_byte(self):
+        self.sign()
+        env = json.loads(self.live().read_text())
+        payload = base64.b64decode(env["payload"])
+        rng = random.Random(1)
+        idxs = [0, len(payload) // 2, len(payload) - 1] + [rng.randrange(len(payload)) for _ in range(20)]
+        bad = self.root / "tampered.json"
+        for i in idxs:
+            b = bytearray(payload)
+            b[i] ^= 0x01
+            bad.write_text(json.dumps({"payload": base64.b64encode(bytes(b)).decode(), "signature": env["signature"]}))
+            self.assertRejected(self.verify(bad), "签名验证失败")
+
+    def test_tampered_signature(self):
+        self.sign()
+        env = json.loads(self.live().read_text())
+        sig = bytearray(base64.b64decode(env["signature"]))
+        sig[10] ^= 0x01
+        bad = self.root / "badsig.json"
+        bad.write_text(json.dumps({"payload": env["payload"], "signature": base64.b64encode(bytes(sig)).decode()}))
+        self.assertRejected(self.verify(bad), "签名验证失败")
+
+    def test_signed_by_other_key(self):
+        run("gen_test_key.py", "--root", self.root, "--name", "TEST-ONLY-other", check=0)
+        other = self.root / ".devkeys/TEST-ONLY-other.key"
+        self.assertEqual(self.sign(other).returncode, 0)
+        # 用另一把的公钥验：通过；用原来那把的公钥验：拒绝
+        self.assertEqual(self.verify(pub=self.root / ".devkeys/TEST-ONLY-other.pub").returncode, 0)
+        self.assertRejected(self.verify(), "签名验证失败")
+
+    def test_malformed_envelope(self):
+        for text in ("not json", "{}", '{"payload":"!!!","signature":"AA=="}',
+                     json.dumps({"payload": "e30=", "signature": base64.b64encode(b"x" * 63).decode()})):
+            f = self.root / "env.json"
+            f.write_text(text)
+            self.assertRejected(self.verify(f))
+
+    def test_version_not_newer(self):
+        self.sign()
+        before = self.live().read_bytes()
+        for ver in ("2026.11.25-1", "2026.11.25-0", "2026.11.24-9", "2025.12.31-99"):
+            p = self.pack()
+            p["pack_version"] = ver
+            self.write_pack(p)
+            self.assertRejected(self.sign(), "不比已发布的")
+            self.assertRejected(run("validate.py", "--root", self.root), "不比已发布的")
+        self.assertEqual(self.live().read_bytes(), before, "被拒后已发布文件不应变")
+
+    def test_verify_current_version_check(self):
+        self.sign()
+        self.assertRejected(self.verify(None, None, "2026.11.25-1"), "不比本地的")
+        self.assertRejected(self.verify(None, None, "2026.12.01-1"), "不比本地的")
+        self.assertEqual(self.verify(None, None, "2026.11.24-9").returncode, 0)
+
+    def test_version_compare_matches_app_cases(self):
+        # 同 App 的 isNewer 注释里的例子，外加补零
+        self.assertTrue(rp.is_newer("2026.11.20-2", "2026.11.20-1"))
+        self.assertTrue(rp.is_newer("2026.11.20-1", "2026.10.04-9"))
+        self.assertTrue(rp.is_newer("2026.11.20-10", "2026.11.20-9"))  # 逐段数字比较，不是字符串比较
+        self.assertFalse(rp.is_newer("2026.11.20-1", "2026.11.20-1"))
+
+    def check_bad_pack(self, mutate, msg):
+        p = self.pack()
+        mutate(p)
+        self.write_pack(p)
+        for run_it in (lambda: run("validate.py", "--root", self.root), lambda: self.sign()):
+            r = run_it()
+            self.assertRejected(r, msg)
+        self.assertFalse(self.live().exists(), "校验不过不应写出已发布文件")
+        self.assertFalse((self.root / "v1/archive").exists() and any((self.root / "v1/archive").iterdir()))
+
+    def test_tier_c(self):
+        self.check_bad_pack(lambda p: p["rules"][3].update(tier="C"), "档位")
+
+    def test_missing_sources(self):
+        self.check_bad_pack(lambda p: p["rules"][2].pop("sources"), "缺少一手来源")
+
+    def test_empty_sources(self):
+        self.check_bad_pack(lambda p: p["rules"][2].update(sources=[]), "缺少一手来源")
+
+    def test_only_secondary_source(self):
+        def m(p):
+            for s in p["rules"][2]["sources"]:
+                s["kind"] = "secondary"
+        self.check_bad_pack(m, "缺少一手来源")
+
+    def test_primary_source_not_https(self):
+        def m(p):
+            for s in p["rules"][2]["sources"]:
+                s["url"] = s["url"].replace("https://", "http://")
+        self.check_bad_pack(m, "缺少一手来源")
+
+    def test_missing_checked_on(self):
+        self.check_bad_pack(lambda p: p["rules"][5].pop("checked_on"), "缺少核对日")
+
+    def test_null_checked_on(self):
+        self.check_bad_pack(lambda p: p["rules"][5].update(checked_on=None), "缺少核对日")
+
+    def test_duplicate_rule_id(self):
+        self.check_bad_pack(lambda p: p["rules"].append(copy.deepcopy(p["rules"][0])), "重复")
+
+    def test_unsupported_schema(self):
+        self.check_bad_pack(lambda p: p.update(schema_version=2), "schema_version")
+
+    def test_missing_text_field(self):
+        # App 的 PackRule.text 不是可选项，缺了 App 解码失败
+        self.check_bad_pack(lambda p: p["rules"][0].pop("text"), "缺少字段 text")
+
+    def test_bad_enum(self):
+        self.check_bad_pack(lambda p: p["rules"][0].update(anchor="doc.expiry"), "anchor")
+
+    def test_bad_date(self):
+        self.check_bad_pack(lambda p: p["rules"][0].update(checked_on="2026-13-01"), "日期格式")
+
+    def test_bad_pack_version_format(self):
+        self.check_bad_pack(lambda p: p.update(pack_version="v2"), "pack_version")
+
+
+class Source(unittest.TestCase):
+    def test_committed_source_validates(self):
+        p = run("validate.py", "--root", REPO, "--no-live-check")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
