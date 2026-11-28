@@ -285,3 +285,44 @@ def check_newer_than_live(pack, root: Path):
 def fail(msg: str):
     print(f"错误：{msg}", file=sys.stderr)
     sys.exit(1)
+
+
+# ---------- 密钥文件 ----------
+# 格式：以 # 开头的行是注释，其余恰好一行 base64。
+# 私钥文件：32 字节 Ed25519 种子（raw）的 base64；公钥：32 字节 raw 的 base64（同 productionPublicKeyBase64）。
+
+def read_key_b64(text: str, what: str) -> bytes:
+    lines = [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith("#")]
+    if len(lines) != 1:
+        raise RulePackError(f"{what} 文件里应有且只有一行 base64（# 开头的是注释）")
+    raw = b64d(lines[0], what)
+    if len(raw) != 32:
+        raise RulePackError(f"{what} 应为 32 字节，实际 {len(raw)} 字节")
+    return raw
+
+
+def load_private_key(path: Path):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    text = path.read_text(encoding="utf-8")
+    return Ed25519PrivateKey.from_private_bytes(read_key_b64(text, "私钥")), "TEST ONLY" in text
+
+
+def load_public_key(arg: str):
+    """arg 是 base64 文本，或指向公钥文件的路径。"""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    p = Path(arg)
+    text = p.read_text(encoding="utf-8") if len(arg) < 200 and p.is_file() else arg
+    return Ed25519PublicKey.from_public_bytes(read_key_b64(text, "公钥"))
+
+
+def public_b64(private_key) -> str:
+    from cryptography.hazmat.primitives import serialization as s
+    return base64.b64encode(private_key.public_key().public_bytes(s.Encoding.Raw, s.PublicFormat.Raw)).decode()
+
+
+def check_signature(public_key, payload: bytes, signature: bytes):
+    from cryptography.exceptions import InvalidSignature
+    try:
+        public_key.verify(signature, payload)
+    except InvalidSignature:
+        raise RulePackError("签名验证失败")
