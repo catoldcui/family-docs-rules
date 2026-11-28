@@ -33,6 +33,11 @@ PY
 
 `O_EXCL` 确保不会覆盖已有私钥。屏幕只打印公钥，不打印私钥。文件格式与 `sign.py --key` 读的一致（`#` 开头为注释，一行 base64）。
 生成后先用它签一次测试内容（拷贝到临时目录里做，不动正式 `v1/`），再用公钥验一次，确认这对密钥可用。
+再算一次公钥指纹（32 字节公钥的 SHA-256），登记在发布记录里（和私钥分开放），第 3 节发版前要用它核对：
+
+```
+python3 -c 'import base64,hashlib,sys; print(hashlib.sha256(base64.b64decode(sys.argv[1], validate=True)).hexdigest())' "$(tail -n 1 /Volumes/RULEKEY/rulepack-prod.pub)"
+```
 
 ## 2. 私钥怎么备份
 
@@ -48,6 +53,20 @@ PY
    `productionPublicKeyBase64` 占位值替换成这一行。这一步由主控另开一项来做，本仓库不改 App。
 3. 用生产私钥签一份规则包，再用 App 端的加载测试（或 `verify.py --pubkey <这一行>`）确认能验过。
 4. 带着这个公钥的 App 版本发布后，线上才能使用对应私钥签的规则包。
+
+**发版前检查（每次出 App 包都做，RV4 L3）**：App 里的 `productionPublicKeyBase64` 必须是已登记的生产公钥，绝不能是测试公钥。
+测试私钥明文放在联网的开发机上，测试公钥一旦误填进 App，它就成了生产信任根。App 只把占位值当「未配置」，认不出测试公钥，所以靠这一步人工核对。
+在本仓库目录下执行（`APP` 换成 App 仓库的实际路径）：
+
+```
+APP="$HOME/code/family-docs-ios"
+KEY=$(grep -o 'productionPublicKeyBase64 = "[^"]*"' "$APP/Packages/Rules/Sources/Rules/RulePackLoader.swift" | cut -d'"' -f2)
+python3 -c 'import base64,hashlib,sys; print(hashlib.sha256(base64.b64decode(sys.argv[1], validate=True)).hexdigest())' "$KEY"
+for f in .devkeys/*.pub; do grep -qxF "$KEY" "$f" && echo "错误：App 里填的是测试公钥 $f"; done
+```
+
+- 第三行打出的指纹必须和第 1 节登记的一致；还是占位值时这一行会报 base64 错误，说明还没换成生产公钥，不能发带在线更新的版本。
+- 第四行不能有任何输出。别的机器上生成过的测试公钥这里查不到，所以指纹比对是主检查。
 
 ## 4. 私钥泄露或丢失怎么办
 
