@@ -2,7 +2,8 @@
 
 Immigrant Docs（FamilyDocs）的规则包仓库：保管规则包源文件，校验、签名，产出 App 可下载的签名包。
 
-**当前状态：只在本地。** 没有 GitHub 仓库、没有 remote、没有生产密钥，`v1/` 里还没有发布产物。
+**当前状态：已公开发布。** 仓库在 GitHub `catoldcui/family-docs-rules`（公开），GitHub Pages 从 main 分支根目录提供 `v1/`。
+首版 `2026.11.28-1` 仍带 `"sample": true`（规则内容还没逐条对一手来源核对，App 会如实标「示例数据，未经核对」），发布记录见 `docs/PUBLISH-1.md`。
 App 端读取、下载由 App 仓库另行实现；这里只负责产出符合契约的文件。
 
 ## 结构
@@ -94,11 +95,12 @@ scripts/test_all.sh
 
 ## 发布
 
-这一轮没有远端，只做到本地产出。将来建好 GitHub 仓库后：
+每次发布：
 
-1. 在离线电脑上 `sign.py` 用生产密钥签名，`verify.py` 用生产公钥验一遍。
+1. 挂上存生产私钥的加密卷（首版起放在用户本机的加密磁盘映像里，用户自己挂载、自己输口令，见 `docs/PUBLISH-1.md`），
+   `sign.py --key <卷里的私钥>` 签名，`verify.py --pubkey <生产公钥>` 验一遍；签完立刻卸下加密卷。
 2. 提交 `rules/rulepack.json` 和 `v1/` 下的新文件（提交信息写版本号）。
-3. 推送，由 GitHub Pages 从仓库根提供 `v1/rulepack.signed.json`。
+3. 推送，由 GitHub Pages 从仓库根提供 `v1/rulepack.signed.json`（仓库根的 `.nojekyll` 让 Pages 原样提供文件，不经 Jekyll）。
 4. 发布后用线上地址下载文件，再跑一次 `verify.py` 确认拿到的就是刚签的。
 
-首次发布前注意：App 只收**比本地已有版本新**的包，而本仓库初始源文件（取自 App 内置包）版本和内置包相同，直接发布 App 不会采用。
+App 只收**比本地已有版本新**的包：首版 `2026.11.28-1` 新于 App 内置包 `2026.11.25-1`，以后每次都要再升。
