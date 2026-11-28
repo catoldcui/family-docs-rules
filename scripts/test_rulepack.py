@@ -6,6 +6,7 @@ import base64
 import copy
 import json
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,34 @@ sys.path.insert(0, str(HERE))
 import rulepack as rp  # noqa: E402
 
 TMP_BASE = REPO / ".tmp"
+
+# 重复键样本（RV4 M2）。App 的 RulePackUpdateTests.swift 里有同一张表（duplicateKeyCases）：名字、位置、插入内容、
+# 结论（全拒）两边一致，要一起改。基底是 rules/rulepack.json 原文（和 App 内置包逐字节相同），版本号改成 2026.11.28-1；
+# 位置：依次找到路径上的字符串，在其后第一个 { 后面插入；() 是顶层那个 {。16、17 号即 RV4 §6 表里的样本。
+DUPLICATE_KEY_CASES = [
+    ("16 顶层 pack_version 写两次", (), '"pack_version": "2099.01.01-1", '),
+    ("17 A-01 的 offsets_days 写两次", ('"rules"',), '"offsets_days": [-1], '),
+    ("蛇形和驼峰各一个", (), '"packVersion": "2099.01.01-1", '),
+    ("全大写", (), '"PACK_VERSION": "2099.01.01-1", '),
+    ("键里用转义", (), '"pack\\u005fversion": "2099.01.01-1", '),
+    ("applies_to 里 members 写两次", ('"rules"', '"applies_to"'), '"members": ["all"], '),
+    ("多语言文字里 en 写两次", ('"rules"', '"title"'), '"en": "x", '),
+    ("非 ASCII 键", (), '"caf\\u00e9": 1, '),
+]
+# 放进字符串值里不算重复键（两边都要收）
+DUPLICATE_KEY_LOOKALIKE_VALUE = '{"a":1,"a":2} \\"pack_version\\" \\u005f'
+
+
+def duplicate_key_base(text):
+    return re.sub(r'"pack_version": "[^"]*"', '"pack_version": "2026.11.28-1"', text, count=1)
+
+
+def insert_after_brace(text, path, snippet):
+    i = 0
+    for anchor in path:
+        i = text.index(anchor, i)
+    i = text.index("{", i) + 1
+    return text[:i] + snippet + text[i:]
 
 
 def run(script, *args, check=None):
@@ -178,11 +207,40 @@ class Rejections(Base):
         p = self.pack()
         mutate(p)
         self.write_pack(p)
+        self.assert_validate_and_sign_rejected(msg)
+
+    def assert_validate_and_sign_rejected(self, msg):
         for run_it in (lambda: run("validate.py", "--root", self.root), lambda: self.sign()):
             r = run_it()
             self.assertRejected(r, msg)
         self.assertFalse(self.live().exists(), "校验不过不应写出已发布文件")
         self.assertFalse((self.root / "v1/archive").exists() and any((self.root / "v1/archive").iterdir()))
+
+    # ---- 重复键（RV4 M2）：签名前就拒，不挑一个用 ----
+    def test_duplicate_keys_rejected_before_signing(self):
+        base = duplicate_key_base(self.src.read_text())
+        for name, path, snippet in DUPLICATE_KEY_CASES:
+            with self.subTest(name):
+                self.src.write_text(insert_after_brace(base, path, snippet))
+                self.assert_validate_and_sign_rejected("非 ASCII" if "非 ASCII" in name else "重复键")
+
+    def test_duplicate_key_lookalikes_still_accepted(self):
+        # 不同对象里的同名键（每条规则都有 id、title）和字符串值里像重复键的内容，都不算重复
+        p = self.pack()
+        p["pack_version"] = "2026.11.28-1"
+        p["rules"][0]["title"]["en"] = DUPLICATE_KEY_LOOKALIKE_VALUE
+        self.write_pack(p)
+        self.assertEqual(run("validate.py", "--root", self.root).returncode, 0)
+        s = self.sign()
+        self.assertEqual(s.returncode, 0, s.stderr)
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_duplicate_key_in_envelope_rejected(self):
+        self.sign()
+        text = self.live().read_text()
+        bad = self.root / "dup-envelope.json"
+        bad.write_text(insert_after_brace(text, (), f'"payload": "{json.loads(text)["payload"]}", '))
+        self.assertRejected(self.verify(bad), "重复键")
 
     def test_tier_c(self):
         self.check_bad_pack(lambda p: p["rules"][3].update(tier="C"), "档位")

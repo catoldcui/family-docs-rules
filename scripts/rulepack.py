@@ -60,18 +60,38 @@ def is_newer(a: str, b: str) -> bool:
 # ---------- 读文件 ----------
 
 def read_json_bytes(raw: bytes):
-    """严格 UTF-8（不带 BOM）解析；拒绝 NaN/Infinity 等非标准字面量。"""
+    """严格 UTF-8（不带 BOM）解析；拒绝 NaN/Infinity 等非标准字面量；拒绝重复键（口径见 _reject_duplicate_keys）。"""
     if raw.startswith(b"\xef\xbb\xbf"):
         raise RulePackError("规则包不能带 UTF-8 BOM")
     try:
         text = raw.decode("utf-8")
-        return json.loads(text, parse_constant=_reject_constant)
+        return json.loads(text, parse_constant=_reject_constant, object_pairs_hook=_reject_duplicate_keys)
     except (UnicodeDecodeError, ValueError) as e:
         raise RulePackError(f"不是合法的 UTF-8 JSON：{e}")
 
 
 def _reject_constant(name):
     raise ValueError(f"不允许 {name}")
+
+
+def _reject_duplicate_keys(pairs):
+    """每一层对象都查：信封、包顶层、规则、applies_to、来源、bulletin、多语言文字。重复就拒，不挑一个用。
+
+    json.loads 遇到重复键取后一个，App 的 JSONDecoder 取前一个，签名人看到的和设备上用的会不一样（RV4 M2）。
+    「重复」按 App 的口径：App 解码用 convertFromSnakeCase，pack_version、packVersion、PACK_VERSION、pack__version
+    都落到同一个字段，所以去掉下划线、转小写后相同就算重复；键里的转义（\\u005f）先按 JSON 解开再比。
+    键必须是 ASCII：Swift 比字符串按 Unicode 规范等价，非 ASCII 的键（如开尔文符号和 K）可能被并成同一个。
+    同 App 的 RulePackLoader.rejectDuplicateKeys，两边口径要一起改。
+    """
+    seen = {}
+    for k, _ in pairs:
+        if not k.isascii():
+            raise RulePackError(f"键 {k!r} 含非 ASCII 字符（App 可能把它和别的键当成同一个）")
+        folded = k.replace("_", "").lower()
+        if folded in seen:
+            raise RulePackError(f"重复键：{seen[folded]!r} 和 {k!r} 在 App 里是同一个键")
+        seen[folded] = k
+    return dict(pairs)
 
 
 # ---------- 字段检查小工具 ----------
