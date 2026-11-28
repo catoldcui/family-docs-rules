@@ -79,7 +79,9 @@
 ## 6. 加密卷与私钥备份
 
 - 签名完成后，用户要先把私钥另存一份到自己的密码管理器。这一步由用户本人执行，我没有接触密码管理器，也没有运行它的命令行工具。所以签完没有立刻卸卷。
-- 卸卷：**待用户另存完后执行** `hdiutil detach /Volumes/FamilyDocsRuleKey`（卸卷时间写在这一行）。
+- 私钥另存 1Password 由用户本人完成。
+- 卸卷：2026-11-28 15:39（America/Los_Angeles）执行 `hdiutil detach /Volumes/FamilyDocsRuleKey`，返回 `"disk6" ejected.`。
+  之后 `ls /Volumes/` 里已经没有 FamilyDocsRuleKey，`hdiutil info` 里也没有 `rulepack-key.dmg`。
 - **提醒用户**：把 `~/.familydocs-signing/rulepack-key.dmg` 再拷一份到外置盘，和本机分开存放（见 `docs/PRODUCTION-KEY.md` 第 2 节：至少两份、两个物理位置）。
   拷完后挂上备份那份，用里面的私钥签一份测试内容再验一次（照第 3 节的自检做法），确认备份可用。
   私钥丢了又没有备份，就再也发不了规则更新，只能换钥再发一版新 App。
