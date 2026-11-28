@@ -49,6 +49,7 @@ python3 scripts/validate.py
 ```
 
 App 会拒的这里都拒：schema 版本不是 1、规则 id 重复、档位不是 A/B、没有一手 https 来源、缺核对日、必填字段缺失、枚举值或日期写错。
+结构对象（包、bulletin、来源、规则、applies_to）的键必须是规范 snake_case（只许小写字母、数字和单个下划线），`packVersion`、`event_Kind` 这类写法拒签；多语言文字的键是语言代码，不在此列。
 任何一层对象里有重复键也拒（去掉下划线、不分大小写后相同就算，如 `pack_version` 和 `packVersion`；键只许 ASCII），见 `rulepack.py` 的 `_reject_duplicate_keys`。
 另外检查 `pack_version` 比 `v1/rulepack.signed.json` 里已发布的新。通过会打印版本号和规则条数；警告（如 `sample=true`）不阻止签名。
 

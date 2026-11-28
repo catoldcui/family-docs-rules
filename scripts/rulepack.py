@@ -33,6 +33,8 @@ _VERSION_RE = re.compile(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+")
 _DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _DATETIME_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _MONTH_RE = re.compile(r"[0-9]{4}-[0-9]{2}")
+# 结构对象的键：规范 snake_case，小写字母开头，只许小写字母、数字和单个下划线（见 _check_keys）
+_KEY_RE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
 INT64_MAX = 2**63 - 1
 
 
@@ -119,6 +121,19 @@ def _opt(obj, key, typ, where):
     return _need(obj, key, typ, where)
 
 
+def _check_keys(obj, where):
+    """结构对象（包、bulletin、来源、规则、applies_to）的键必须是规范 snake_case，否则拒签（RV4 M2 别名键）。
+
+    App 用显式 CodingKeys 只认 pack_version 这种写法；packVersion、PACK_VERSION、pack__version、event_Kind 这类写法
+    这里读不到（_need 只按规范名取），App 也当不认识的键忽略。不许它们进签名的包，免得以为改了其实没改，或者 App 哪天又换回
+    按规则转换键名时读到这里没校验过的值。多语言文字（title、text、change_note）的键是语言代码（zh-Hans），不在此列。
+    """
+    if isinstance(obj, dict):
+        for k in obj:
+            if not _KEY_RE.fullmatch(k):
+                raise RulePackError(f"{where} 的键 {k!r} 不是规范 snake_case（只许小写字母、数字和单个下划线）")
+
+
 def _check_date(s, where, allow_datetime):
     if _DATE_RE.fullmatch(s):
         try:
@@ -144,6 +159,7 @@ def _check_str_dict(d, where, require_nonempty):
 
 
 def _check_source(s, where):
+    _check_keys(s, where)
     _need(s, "title", str, where)
     url = _need(s, "url", str, where)
     kind = _need(s, "kind", str, where)
@@ -169,6 +185,7 @@ def validate_pack(pack) -> list:
     warnings = []
     if not isinstance(pack, dict):
         raise RulePackError("规则包顶层必须是 JSON 对象")
+    _check_keys(pack, "包")
     schema = _need(pack, "schema_version", int, "包")
     if schema != SUPPORTED_SCHEMA:
         raise RulePackError(f"schema_version 是 {schema}，App 只支持 {SUPPORTED_SCHEMA}")
@@ -198,6 +215,7 @@ def validate_pack(pack) -> list:
 
 def _check_bulletin(b):
     where = "bulletin"
+    _check_keys(b, where)
     month = _need(b, "month", str, where)
     if not _MONTH_RE.fullmatch(month):
         raise RulePackError(f"bulletin.month 要 yyyy-MM：{month!r}")
@@ -210,6 +228,7 @@ def _check_bulletin(b):
 def _check_rule(rule, where):
     if not isinstance(rule, dict):
         raise RulePackError(f"{where} 必须是对象")
+    _check_keys(rule, where)
     _need(rule, "id", str, where)
     _need(rule, "rule_version", int, where)
     kind = _need(rule, "kind", str, where)
@@ -236,6 +255,7 @@ def _check_rule(rule, where):
         _check_date(rule["effective_from"], f"{where}.effective_from", True)
     if _opt(rule, "change_note", dict, where) is not None:
         _check_str_dict(rule["change_note"], f"{where}.change_note", False)
+    _check_keys(applies, f"{where}.applies_to")
     members = _need(applies, "members", list, f"{where}.applies_to")
     if not all(isinstance(m, str) for m in members):
         raise RulePackError(f"{where}.applies_to.members 必须是字符串列表")

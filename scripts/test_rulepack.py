@@ -34,6 +34,14 @@ DUPLICATE_KEY_CASES = [
     ("多语言文字里 en 写两次", ('"rules"', '"title"'), '"en": "x", '),
     ("非 ASCII 键", (), '"caf\\u00e9": 1, '),
 ]
+# 别名键（RV4 M2 第二部分）：不重复，只是写法不规范。这里拒签；App 用显式 CodingKeys 只认规范写法，当不认识的键忽略，
+# 解出来的值和不加这个键时一样。App 的 RulePackUpdateTests.swift 里有同一张表（aliasKeyCases），要一起改。
+ALIAS_KEY_CASES = [
+    ("驼峰写的可选字段", ('"rules"',), '"anchorOffsetYears": 5, '),
+    ("applies_to 里大小写混写", ('"rules"', '"applies_to"'), '"event_Kind": "interview", '),
+    ("双下划线", ('"rules"',), '"effective__from": "2026-01-01", '),
+    ("顶层驼峰的不认识字段", (), '"generatedBy": "x", '),
+]
 # 放进字符串值里不算重复键（两边都要收）
 DUPLICATE_KEY_LOOKALIKE_VALUE = '{"a":1,"a":2} \\"pack_version\\" \\u005f'
 
@@ -223,6 +231,21 @@ class Rejections(Base):
             with self.subTest(name):
                 self.src.write_text(insert_after_brace(base, path, snippet))
                 self.assert_validate_and_sign_rejected("非 ASCII" if "非 ASCII" in name else "重复键")
+
+    def test_alias_keys_rejected_before_signing(self):
+        base = duplicate_key_base(self.src.read_text())
+        for name, path, snippet in ALIAS_KEY_CASES:
+            with self.subTest(name):
+                self.src.write_text(insert_after_brace(base, path, snippet))
+                self.assert_validate_and_sign_rejected("不是规范 snake_case")
+
+    def test_language_codes_in_text_dicts_are_not_struct_keys(self):
+        # 多语言文字的键是语言代码，带大写和连字符（zh-Hans），照收
+        p = self.pack()
+        p["rules"][0]["title"]["pt-BR"] = "x"
+        self.write_pack(p)
+        r = run("validate.py", "--root", self.root)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_duplicate_key_lookalikes_still_accepted(self):
         # 不同对象里的同名键（每条规则都有 id、title）和字符串值里像重复键的内容，都不算重复
