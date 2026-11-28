@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "pack_version": "2026.11.25-1",
+  "generated_at": "2026-11-26T00:18:00Z",
+  "sample": true,
+  "bulletin": {
+    "month": "2026-11",
+    "filing_chart": "B",
+    "final_action": null,
+    "dates_for_filing": null,
+    "sources": [
+      { "title": "USCIS Adjustment of Status Filing Charts", "url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin", "kind": "primary", "checked_on": "2026-11-25" },
+      { "title": "Visa Bulletin (travel.state.gov)", "url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html", "kind": "primary", "checked_on": "2026-11-20" }
+    ]
+  },
+  "rules": [
+    {
+      "id": "A-01", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "passport" },
+      "anchor": "doc.expires_on", "offsets_days": [-365, -180, -90, -7], "status": "active",
+      "title": { "zh-Hans": "护照卡面到期", "en": "Passport expiration date" },
+      "text": { "zh-Hans": "按护照卡面上印的到期日提醒。", "en": "Reminders follow the expiration date printed on the passport." },
+      "sources": [ { "title": "8 CFR 214.1", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-02", "rule_version": 1, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "出行前核对护照有效期", "en": "Check passport validity before travel" },
+      "text": { "zh-Hans": "入境时一般要求护照有效期比预定停留期多 6 个月，部分国家例外，以 CBP 名单为准。", "en": "Entry generally requires a passport valid 6 months beyond the intended stay; some countries are exempt, see the CBP list." },
+      "sources": [
+        { "title": "CBP Six-Month Club", "url": "https://cbp.gov/document/bulletins/six-month-club-update", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "8 CFR 214.1(a)(3)(i)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-03", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "i94" },
+      "anchor": "doc.expires_on", "offsets_days": [-180, -90, -30], "status": "active",
+      "title": { "zh-Hans": "I-94 admit until 日期", "en": "I-94 admit-until date" },
+      "text": { "zh-Hans": "按 I-94 上印的 admit until 日期提醒；写着 D/S 的不排日期。", "en": "Reminders follow the admit-until date on the I-94; D/S records get no date reminders." },
+      "sources": [ { "title": "CBP I-94", "url": "https://i94.cbp.dhs.gov/", "kind": "primary", "checked_on": "2026-11-20" } ],
+      "checked_on": "2026-11-20", "verified": false
+    },
+    {
+      "id": "B-04", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "入境后核对 I-94", "en": "Check the I-94 after each entry" },
+      "text": { "zh-Hans": "每次入境后，请核对 I-94 上的日期。「7 天内」是建议的核对时间，不是法规期限。", "en": "After each entry, check the dates on the I-94. Checking within 7 days is a suggested habit, not a legal deadline." },
+      "change_note": { "zh-Hans": "去掉「7 天内」的要求口吻：原文没有这个期限，改为建议。", "en": "Removed the requirement tone of 'within 7 days': no source sets this deadline, so it is now a suggestion." },
+      "sources": [ { "title": "CBP I-94", "url": "https://i94.cbp.dhs.gov/", "kind": "primary", "checked_on": "2026-11-20" } ],
+      "checked_on": "2026-11-20", "verified": false
+    },
+    {
+      "id": "A-05", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "visa" },
+      "anchor": "doc.expires_on", "offsets_days": [-90], "status": "active",
+      "title": { "zh-Hans": "签证页卡面到期", "en": "Visa foil expiration date" },
+      "text": { "zh-Hans": "按签证页上印的到期日提醒。", "en": "Reminders follow the expiration date printed on the visa foil." },
+      "change_note": { "zh-Hans": "来源换成实际读到的 22 CFR 41.112；travel.state.gov 页面 403 打不开，已移出来源。文字不变。", "en": "Source replaced with 22 CFR 41.112, which was read; the travel.state.gov page returned 403 and was removed from the sources. Text unchanged." },
+      "sources": [
+        { "title": "22 CFR 41.112", "url": "https://www.ecfr.gov/current/title-22/section-41.112", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "8 CFR 214.1(a)(3)(i)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-06", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["principal"], "doc_type": "approvalNotice" },
+      "anchor": "doc.expires_on", "offsets_days": [-240, -180, -90], "status": "active",
+      "title": { "zh-Hans": "I-797 批准通知上的截止日", "en": "End date on the I-797 approval notice" },
+      "text": { "zh-Hans": "按 I-797 批准通知上印的截止日提醒。", "en": "Reminders follow the end date printed on the I-797 approval notice." },
+      "change_note": { "zh-Hans": "来源换成实际读到的条文和 USCIS I-129 页；原来源 214.2(h)(9)(i)(B) 的原文没读到。文字不变。", "en": "Sources replaced with the regulation text and USCIS I-129 page that were actually read; the original 214.2(h)(9)(i)(B) text was not retrieved. Text unchanged." },
+      "sources": [
+        { "title": "8 CFR 214.2(h)(2)(i)(J), (h)(15), (h)(18)", "url": "https://www.ecfr.gov/current/title-8/section-214.2", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS I-129", "url": "https://www.uscis.gov/i-129", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-08", "rule_version": 2, "kind": "date", "tier": "B",
+      "applies_to": { "members": ["spouse", "child"], "doc_type": "approvalNotice", "anchor_member": "principal" },
+      "anchor": "doc.expires_on", "offsets_days": [-240, -180, -90], "status": "active", "dependent": true,
+      "title": { "zh-Hans": "主申请人的 I-797 截止日临近", "en": "The principal applicant's I-797 end date is approaching" },
+      "text": { "zh-Hans": "主申请人的 I-797 截止日临近。请检查家属的证件，并向你的律师确认。", "en": "The principal applicant's I-797 end date is coming up. Please check your family member's documents and confirm with your lawyer." },
+      "change_note": { "zh-Hans": "标题不再写「H-4 延期跟随主申请人」：这层法律关系的条文原文未读到，只保留事实性标题。", "en": "The title no longer says 'H-4 extension follows the principal': the regulation text for that link was not retrieved, so only a factual title is kept." },
+      "sources": [ { "title": "8 CFR 214.2(h)(9)(iv)", "url": "https://www.ecfr.gov/current/title-8/section-214.2", "kind": "primary", "checked_on": "2026-11-20" } ],
+      "checked_on": "2026-11-20", "verified": false
+    },
+    {
+      "id": "A-09", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["spouse"], "doc_type": "ead", "doc_category": "C26" },
+      "anchor": "doc.expires_on", "offsets_days": [-180], "status": "active",
+      "title": { "zh-Hans": "H-4 EAD 卡面到期", "en": "H-4 EAD card expiration date" },
+      "text": { "zh-Hans": "按卡面到期日提醒。2025-10-30 起递交的续签没有自动延期（FR 2026-20955）。", "en": "Reminders follow the date printed on the card. Renewals filed on or after 2025-10-30 get no automatic extension (FR 2026-20955)." },
+      "change_note": { "zh-Hans": "补 8 CFR 274a.13(e) 作来源（条文本身，例外里没有 H-4）。文字不变。", "en": "Added 8 CFR 274a.13(e) as a source (the regulation itself; H-4 is not among its exceptions). Text unchanged." },
+      "sources": [
+        { "title": "8 CFR 274a.12(c)(26)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-274a/subpart-B/section-274a.12", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "8 CFR 274a.13(e)", "url": "https://www.ecfr.gov/current/title-8/section-274a.13", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "Federal Register 2026-20955", "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-14/html/2026-20955.htm", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-11", "rule_version": 1, "kind": "one_time", "tier": "A",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "记录 I-485 收据日", "en": "Record the I-485 receipt date" },
+      "text": { "zh-Hans": "记录 I-797C 收据通知上印的日期。", "en": "Record the date printed on the I-797C receipt notice." },
+      "sources": [ { "title": "USCIS I-485", "url": "https://www.uscis.gov/i-485", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-12", "rule_version": 1, "kind": "one_time", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "I-693 随 I-485 一起递交", "en": "Submit Form I-693 with Form I-485" },
+      "text": { "zh-Hans": "2024-12-02 起，I-693 要和 I-485 一起递交（USCIS I-693 页）。列入递交前清单。", "en": "Since 2024-12-02, Form I-693 is submitted together with Form I-485 (USCIS I-693 page). Listed in the pre-filing checklist." },
+      "sources": [ { "title": "USCIS I-693", "url": "https://www.uscis.gov/i-693", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-13", "rule_version": 1, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "I-693 跟随所附申请", "en": "Form I-693 follows the application it was filed with" },
+      "text": { "zh-Hans": "I-693 的有效性跟随所附申请；所附申请状态变化时，请看官方说明并向律师确认。", "en": "Form I-693 validity follows the application it was filed with; when that application changes, read the official guidance and confirm with your lawyer." },
+      "sources": [
+        { "title": "USCIS Policy Manual Vol 8 Part B Ch 4", "url": "https://www.uscis.gov/policy-manual/volume-8-part-b-chapter-4", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS bulletin 2025-06", "url": "https://content.govdelivery.com/accounts/USDHSCIS/bulletins/3e49516", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-14", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "event_kind": "biometrics" },
+      "anchor": "event.date", "offsets_days": [-7, -1], "status": "active",
+      "title": { "zh-Hans": "指纹预约", "en": "Biometrics appointment" },
+      "text": { "zh-Hans": "按预约通知上印的日期提醒。", "en": "Reminders follow the date printed on the appointment notice." },
+      "sources": [ { "title": "8 CFR 103.2(b)(9), (b)(13)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-103", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-15", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "event_kind": "interview" },
+      "anchor": "event.date", "offsets_days": [-30, -7, -1], "status": "active",
+      "title": { "zh-Hans": "面试通知", "en": "Interview notice" },
+      "text": { "zh-Hans": "按面试通知上印的日期提醒。", "en": "Reminders follow the date printed on the interview notice." },
+      "sources": [ { "title": "8 CFR 245.6", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-245", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-16", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "event_kind": "noticeDeadline", "notice_category": "rfe" },
+      "anchor": "event.date", "offsets_days": [-14, -7, -3], "status": "active",
+      "title": { "zh-Hans": "RFE 回复截止日", "en": "RFE response deadline" },
+      "text": { "zh-Hans": "只按通知书上印的截止日提醒，不套用默认天数。", "en": "Reminders use only the deadline printed on the notice, never a default number of days." },
+      "sources": [
+        { "title": "8 CFR 103.2(b)(8)(iv)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-103", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS Policy Manual Vol 1 Part E Ch 6", "url": "https://www.uscis.gov/policy-manual/volume-1-part-e-chapter-6", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-17", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "event_kind": "noticeDeadline", "notice_category": "noid" },
+      "anchor": "event.date", "offsets_days": [-14, -7, -3], "status": "active",
+      "title": { "zh-Hans": "NOID 回复截止日", "en": "NOID response deadline" },
+      "text": { "zh-Hans": "只按通知书上印的截止日提醒，不套用默认天数。", "en": "Reminders use only the deadline printed on the notice, never a default number of days." },
+      "sources": [
+        { "title": "8 CFR 103.2(b)(8)(iv)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-103", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS Policy Manual Vol 1 Part E Ch 6", "url": "https://www.uscis.gov/policy-manual/volume-1-part-e-chapter-6", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-18", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"], "event_kind": "addressChange" },
+      "anchor": "event.date", "offsets_days": [0, 7], "status": "active",
+      "title": { "zh-Hans": "搬家后 10 天内报告地址", "en": "Report a new address within 10 days of moving" },
+      "text": { "zh-Hans": "8 CFR 265.1 要求搬家后 10 天内报告新地址，家里每个人各报一份；A、G 签证持有人和免签入境者不适用（USCIS 改地址页）。", "en": "8 CFR 265.1 asks for a new address to be reported within 10 days of moving, one report per family member; A and G visa holders and visa waiver visitors are not covered (USCIS change-of-address page)." },
+      "change_note": { "zh-Hans": "补上 USCIS 页面写明的不适用人群；来源换成 eCFR 现行条文和 USCIS 页面。", "en": "Added the exemption stated on the USCIS page; sources now the eCFR text and USCIS pages." },
+      "sources": [
+        { "title": "8 CFR 265.1", "url": "https://www.ecfr.gov/current/title-8/section-265.1", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS Change of Address", "url": "https://uscis.gov/node/43677", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "Form AR-11", "url": "https://www.uscis.gov/ar-11", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-19", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"], "event_kind": "addressChange" },
+      "anchor": "event.date", "offsets_days": [0], "status": "active",
+      "title": { "zh-Hans": "待批案件改地址用在线工具", "en": "Update pending cases with the online change-of-address tool" },
+      "text": { "zh-Hans": "待批案件的地址，USCIS 建议用在线账户更新，并填入每个待批案件的收据号。纸质 AR-11 满足法定通知义务，但不会自动更新 USCIS 系统里的地址。", "en": "USCIS recommends updating the address on pending cases through your USCIS online account, entering the receipt number of each pending case. A paper AR-11 meets the legal notice requirement but does not automatically update your address in USCIS systems." },
+      "change_note": { "zh-Hans": "按 USCIS 页面原文改写；去掉没读到原文的「或联系中心」，把「不更新待批案件」改成原文的「不自动更新」。", "en": "Reworded to the USCIS page text; removed 'or the Contact Center' (not found in the page) and changed 'does not update pending cases' to the page's 'does not automatically update'." },
+      "sources": [
+        { "title": "USCIS Change of Address", "url": "https://uscis.gov/node/43677", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "Form AR-11 page", "url": "https://www.uscis.gov/ar-11", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-20", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "ead", "doc_category": "C09" },
+      "anchor": "doc.expires_on", "offsets_days": [-180], "status": "active",
+      "title": { "zh-Hans": "C9 EAD 卡面到期", "en": "C9 EAD card expiration date" },
+      "text": { "zh-Hans": "按卡面到期日提醒。对 2025-12-05 当日待批或之后递交的工作许可（I-765）申请，C9 卡有效期上限为 18 个月（USCIS Policy Manual、2025-12-04 公告）。", "en": "Reminders follow the date printed on the card. For employment authorization (Form I-765) applications pending or filed on or after 2025-12-05, C9 cards are issued for at most 18 months (USCIS Policy Manual, 2025-12-04 bulletin)." },
+      "change_note": { "zh-Hans": "把「2025-12-05 起」改成原文的适用范围：当日待批或之后递交的工作许可（I-765）申请。", "en": "Replaced 'since 2025-12-05' with the source's scope: I-765 applications pending or filed on or after that date." },
+      "sources": [
+        { "title": "USCIS Policy Manual Vol 10 Part A Ch 4", "url": "https://www.uscis.gov/policy-manual/volume-10-part-a-chapter-4", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS bulletin 2025-12-04", "url": "https://content.govdelivery.com/accounts/USDHSCIS/bulletins/3fe4daa", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-21", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"], "doc_type": "ead" },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "EAD 续签没有自动延期", "en": "No automatic extension for EAD renewals" },
+      "text": { "zh-Hans": "2025-10-30 及以后递交的 EAD 续签没有自动延期（FR 2025-19702、FR 2026-20955）。请以卡面日期和官方原文为准。", "en": "EAD renewals filed on or after 2025-10-30 get no automatic extension (FR 2025-19702, FR 2026-20955). Refer to the card's printed date and the official text." },
+      "change_note": { "zh-Hans": "FR 2025-19702 的 federalregister.gov 页被拦，换成 govinfo 同一文件；补 8 CFR 274a.13(e) 条文作来源。文字不变。", "en": "The federalregister.gov page for FR 2025-19702 was blocked, so the govinfo copy of the same document is used; added 8 CFR 274a.13(e). Text unchanged." },
+      "sources": [
+        { "title": "Federal Register 2025-19702", "url": "https://www.govinfo.gov/content/pkg/FR-2025-10-30/html/2025-19702.htm", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "Federal Register 2026-20955", "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-14/html/2026-20955.htm", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "8 CFR 274a.13(e)", "url": "https://www.ecfr.gov/current/title-8/section-274a.13", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-22", "rule_version": 1, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "advanceParole" },
+      "anchor": "doc.expires_on", "offsets_days": [-180, -90], "status": "active",
+      "title": { "zh-Hans": "回美证（AP）卡面到期", "en": "Advance parole expiration date" },
+      "text": { "zh-Hans": "按回美证卡面上印的到期日提醒。", "en": "Reminders follow the expiration date printed on the advance parole document." },
+      "sources": [ { "title": "USCIS I-131", "url": "https://www.uscis.gov/i-131", "kind": "primary", "checked_on": "2026-11-20" } ],
+      "checked_on": "2026-11-20", "verified": false
+    },
+    {
+      "id": "B-23", "rule_version": 1, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "出境前检查回美证", "en": "Check advance parole before leaving the US" },
+      "text": { "zh-Hans": "I-485 待批期间出境前，请核对回美证上的日期，并向律师确认（8 CFR 245.2(a)(4)(ii)）。", "en": "Before leaving the US while an I-485 is pending, check the dates on the advance parole document and confirm with your lawyer (8 CFR 245.2(a)(4)(ii))." },
+      "sources": [ { "title": "8 CFR 245.2(a)(4)(ii)", "url": "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-245", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-26", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["spouse", "child"] },
+      "anchor": "none", "offsets_days": [], "status": "active", "dependent": true,
+      "title": { "zh-Hans": "主申请人的 I-485 案件有变化", "en": "Change in the principal applicant's I-485 case" },
+      "text": { "zh-Hans": "主申请人的 I-485 案件有变化时，请检查家属的证件，并向你的律师确认。", "en": "When the principal applicant's I-485 case changes, please check your family member's documents and confirm with your lawyer." },
+      "change_note": { "zh-Hans": "来源从 Policy Manual Vol 7 Part A 目录页改到第 6 章。文字不变。", "en": "Source moved from the Policy Manual Vol 7 Part A index to Chapter 6. Text unchanged." },
+      "sources": [ { "title": "USCIS Policy Manual Vol 7 Part A Ch 6", "url": "https://www.uscis.gov/policy-manual/volume-7-part-a-chapter-6", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-27", "rule_version": 2, "kind": "date", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "Visa Bulletin 每月发布", "en": "Monthly Visa Bulletin" },
+      "text": { "zh-Hans": "国务院每月发布 Visa Bulletin；具体发布日期请以国务院页面为准。", "en": "The State Department publishes the Visa Bulletin every month; check the State Department page for the publication date." },
+      "change_note": { "zh-Hans": "去掉「发布日期不固定」：国务院页面两次 403 打不开，没有原文可证。来源换成 USCIS 用表页（原文写明每月发布）。", "en": "Removed 'the publication date varies': the State Department page returned 403 twice, so no text supports it. Source is now the USCIS filing charts page, which states the bulletin is monthly." },
+      "sources": [ { "title": "USCIS Adjustment of Status Filing Charts", "url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-28", "rule_version": 2, "kind": "event", "tier": "B",
+      "applies_to": { "members": ["all"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "USCIS 当月用表", "en": "USCIS chart for the month" },
+      "text": { "zh-Hans": "USCIS 通常每月在自己的用表页公布：递交 I-485 按 Final Action Dates 表还是 Dates for Filing 表（职业类和家庭类分别指定，另有例外，以该页为准）。", "en": "USCIS usually states each month on its adjustment-of-status filing charts page whether to use the Final Action Dates chart or the Dates for Filing chart (employment-based and family-sponsored are designated separately; exceptions apply, see the page)." },
+      "change_note": { "zh-Hans": "USCIS 页面不用「表 A / 表 B」叫法，改用页面上的名称；补上分别指定和例外。", "en": "USCIS does not call the charts 'Chart A / Chart B'; now uses the page's names and adds that they are designated separately and exceptions apply." },
+      "sources": [ { "title": "USCIS Adjustment of Status Filing Charts", "url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin", "kind": "primary", "checked_on": "2026-11-25" } ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-32", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["child"] },
+      "anchor": "member.birth_date", "anchor_offset_years": 21, "offsets_days": [-730, -365, -180], "status": "active",
+      "title": { "zh-Hans": "孩子满 21 岁", "en": "Child turns 21" },
+      "text": { "zh-Hans": "日期 = 生日 + 21 年。CSPA 可能影响孩子的派生身份，请向你的律师确认。", "en": "The date is the birthday plus 21 years. CSPA may affect your child's derivative status; please confirm with your lawyer." },
+      "change_note": { "zh-Hans": "来源从 INA 目录页（2019）改到 Policy Manual Vol 7 Part A Ch 7 和 USCIS H-1B 页。文字不变。", "en": "Source moved from the 2019 INA index page to Policy Manual Vol 7 Part A Ch 7 and the USCIS H-1B page. Text unchanged." },
+      "sources": [
+        { "title": "USCIS Policy Manual Vol 7 Part A Ch 7", "url": "https://www.uscis.gov/policy-manual/volume-7-part-a-chapter-7", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS H-1B Specialty Occupations", "url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "A-36", "rule_version": 2, "kind": "date", "tier": "A",
+      "applies_to": { "members": ["all"], "doc_type": "greenCard" },
+      "anchor": "doc.expires_on", "offsets_days": [-180], "status": "active",
+      "title": { "zh-Hans": "绿卡卡面到期", "en": "Green card expiration date" },
+      "text": { "zh-Hans": "按绿卡卡面上印的到期日提醒。", "en": "Reminders follow the expiration date printed on the green card." },
+      "change_note": { "zh-Hans": "补「Replace Your Green Card」页作来源：I-90 页没有「到期前 6 个月」的原文。文字不变。", "en": "Added the 'Replace Your Green Card' page as a source: the I-90 page has no 'within six months of expiry' text. Text unchanged." },
+      "sources": [
+        { "title": "USCIS I-90", "url": "https://www.uscis.gov/i-90", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "USCIS Replace Your Green Card", "url": "https://www.uscis.gov/green-card/after-we-grant-your-green-card/replace-your-green-card", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    },
+    {
+      "id": "B-38", "rule_version": 2, "kind": "one_time", "tier": "B",
+      "applies_to": { "members": ["child"] },
+      "anchor": "none", "offsets_days": [], "status": "active",
+      "title": { "zh-Hans": "Selective Service 登记", "en": "Selective Service registration" },
+      "text": { "zh-Hans": "几乎所有 18 到 25 岁的男性移民都须登记 Selective Service；谁须登记请看 sss.gov。", "en": "Almost all male immigrants aged 18 through 25 are required to register with Selective Service. See sss.gov for who must register." },
+      "change_note": { "zh-Hans": "改用 sss.gov 原文措辞（男性移民、几乎所有）；原文没有写 LPR。", "en": "Now follows the sss.gov wording (male immigrants, almost all); the page does not say LPR." },
+      "sources": [
+        { "title": "Selective Service: Who Needs to Register", "url": "https://www.sss.gov/register/who-needs-to-register/", "kind": "primary", "checked_on": "2026-11-25" },
+        { "title": "Selective Service FAQ", "url": "https://www.sss.gov/faq/", "kind": "primary", "checked_on": "2026-11-25" }
+      ],
+      "checked_on": "2026-11-25", "verified": true
+    }
+  ]
+}
