@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE))
 import rulepack as rp  # noqa: E402
 
 TMP_BASE = REPO / ".tmp"
+TEST_BASE_VERSION = "2026.11.25-1"
 
 # 重复键样本（RV4 M2）。App 的 RulePackUpdateTests.swift 里有同一张表（duplicateKeyCases）：名字、位置、插入内容、
 # 结论（全拒）两边一致，要一起改。基底是 rules/rulepack.json 原文（和 App 内置包逐字节相同），版本号改成 2026.11.28-1；
@@ -72,6 +73,9 @@ class Base(unittest.TestCase):
         (self.root / "rules").mkdir()
         shutil.copy(REPO / "rules/rulepack.json", self.root / "rules/rulepack.json")
         self.src = self.root / "rules/rulepack.json"
+        # 源文件每次发布都会升版本；临时仓库里固定成 TEST_BASE_VERSION，下面写死的版本号都以它为基准
+        self.src.write_text(re.sub(r'"pack_version": "[^"]*"', f'"pack_version": "{TEST_BASE_VERSION}"',
+                                   self.src.read_text(), count=1))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         run("gen_test_key.py", "--root", self.root, check=0)
         self.key = self.root / ".devkeys/TEST-ONLY.key"

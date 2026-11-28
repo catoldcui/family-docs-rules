@@ -16,7 +16,8 @@ docs/PRODUCTION-KEY.md  离线电脑上生成生产密钥的步骤
 .devkeys/  .tmp/  .venv/  不进 git（测试密钥、日志与临时文件、虚拟环境）
 ```
 
-将来 GitHub Pages 的地址：`https://<owner>.github.io/family-docs-rules/v1/rulepack.signed.json`（owner 待定）。
+GitHub 仓库：`catoldcui/family-docs-rules`（公开）。GitHub Pages 的地址（App 里 `RulePackFetcher` 写死的就是这个）：
+`https://catoldcui.github.io/family-docs-rules/v1/rulepack.signed.json`
 
 ## 契约（与 App 两边都照此，不改）
 
