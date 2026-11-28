@@ -33,8 +33,11 @@
 ## 2. 首版内容
 
 - `pack_version` 从 `2026.11.25-1` 升到 `2026.11.28-1`。App 所有分支内置包的版本都是 `2026.11.25-1`，首版比它新，App 才会采用。`generated_at` 一并更新。规则内容没有改。
-- **保留 `"sample": true`**：规则内容还没有逐条对一手来源核对。保留这个标记，App 会如实标「示例数据，未经核对」。
-  逐条核对完成后，再发一版去掉这个标记的包（版本号继续升）。
+- **保留 `"sample": true`**：规则内容还没有逐条对一手来源核对，这个标记如实记录了这一点。逐条核对完成后，再发一版去掉标记的包（版本号继续升）。
+  **更正一个前提**：任务书写的是「App 会如实标『示例数据，未经核对』」，但 App 按用户 2026-11-25、11-26 的要求已经不在界面上显示这句（App 仓库 `Packages/WidgetViews/Sources/WidgetViews/WidgetViews.swift:71` 有注释，`scan-personal.sh` 也查这句在界面上 0 处）。
+  标记只留在数据里（`RulePack.isSample`、`WidgetContent.isSample`）。所以 App 采用首版后，界面上看不出它是示例数据。
+  首版源文件和 App 内置包相比，只有 `pack_version`、`generated_at` 两行不同，其余逐字节相同（已用 `cmp` 核对）。所以用户看到的规则内容和现在一样。
+  本仓库 README「怎么改规则」第 4 条和 `validate.py` 的警告文字里也有「App 会标示例」的说法，是之前写的，这次没改。
 - `python3 scripts/validate.py`：通过，打印 `pack_version=2026.11.28-1，规则 27 条`，同时有一条 `sample=true` 的警告，这是预期的。
 - `scripts/test_all.sh`：38 条全过（日志在 `.tmp/` 下，不进 git）。
   升版本时发现有两条测试把源文件版本写死成 `2026.11.25-1`：`test_verify_current_version_check` 和 `test_next_version_accepted_after_first`。

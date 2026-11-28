@@ -3,7 +3,8 @@
 Immigrant Docs（FamilyDocs）的规则包仓库：保管规则包源文件，校验、签名，产出 App 可下载的签名包。
 
 **当前状态：已公开发布。** 仓库在 GitHub `catoldcui/family-docs-rules`（公开），GitHub Pages 从 main 分支根目录提供 `v1/`。
-首版 `2026.11.28-1` 仍带 `"sample": true`（规则内容还没逐条对一手来源核对，App 会如实标「示例数据，未经核对」），发布记录见 `docs/PUBLISH-1.md`。
+首版 `2026.11.28-1` 仍带 `"sample": true`（规则内容还没逐条对一手来源核对），发布记录见 `docs/PUBLISH-1.md`。
+注意：App 从 2026-11-25 起界面上不再显示「示例数据，未经核对」，只在数据里保留这个标记，所以下文和 `validate.py` 警告里「App 会标示例」的说法已经不准。
 App 端读取、下载由 App 仓库另行实现；这里只负责产出符合契约的文件。
 
 ## 结构
