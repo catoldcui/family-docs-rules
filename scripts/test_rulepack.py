@@ -231,6 +231,33 @@ class Rejections(Base):
         self.check_bad_pack(lambda p: p.update(pack_version="v2"), "pack_version")
 
 
+    # 下面几条是跨语言核对时发现「Python 收而 App 拒」后补的回归（App 真代码的判定见 RP1-REPORT §4）
+    def test_uppercase_https_scheme_is_not_primary(self):
+        def m(p):
+            for s in p["rules"][2]["sources"]:
+                s["url"] = s["url"].replace("https://", "HTTPS://")
+        self.check_bad_pack(m, "缺少一手来源")
+
+    def test_fullwidth_digits_in_datetime(self):
+        self.check_bad_pack(lambda p: p.update(generated_at="\uff122026-11-26T00:18:00Z"), "日期格式")
+
+    def test_fullwidth_digits_in_pack_version(self):
+        self.check_bad_pack(lambda p: p.update(pack_version="\uff122026.11.25-2"), "pack_version")
+
+    def test_pack_version_trailing_newline(self):
+        self.check_bad_pack(lambda p: p.update(pack_version="2026.11.25-2\n"), "pack_version")
+
+    def test_integer_beyond_int64(self):
+        self.check_bad_pack(lambda p: p["rules"][0].update(rule_version=2**70), "rule_version")
+
+    def test_offsets_beyond_int64(self):
+        self.check_bad_pack(lambda p: p["rules"][0].update(offsets_days=[2**70]), "offsets_days")
+
+    def test_url_with_whitespace_or_non_ascii(self):
+        extra = {"title": "x", "kind": "secondary", "checked_on": "2026-11-25"}
+        self.check_bad_pack(lambda p: p["rules"][2]["sources"].append({**extra, "url": "https://a.b/\tc"}), "网址")
+
+
 class Source(unittest.TestCase):
     def test_committed_source_validates(self):
         p = run("validate.py", "--root", REPO, "--no-live-check")

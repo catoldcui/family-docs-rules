@@ -28,10 +28,12 @@ DOC_TYPES = {"passport", "visa", "i94", "ead", "advanceParole", "greenCard", "bi
 EVENT_KINDS = {"userDate", "priorityDate", "noticeDeadline", "interview", "biometrics", "addressChange", "other"}
 NOTICE_CATEGORIES = {"receipt", "biometrics", "cardMailed", "approval", "rfe", "noid", "denial", "interview", "unknown"}
 
-_VERSION_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}-\d+$")
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-_MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+# 只认 ASCII 数字、整串匹配：\d 会收全角数字，$ 会放过结尾换行，两者 App 的解码器口径都不同
+_VERSION_RE = re.compile(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+")
+_DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_DATETIME_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+_MONTH_RE = re.compile(r"[0-9]{4}-[0-9]{2}")
+INT64_MAX = 2**63 - 1
 
 
 class RulePackError(Exception):
@@ -41,7 +43,7 @@ class RulePackError(Exception):
 # ---------- 版本 ----------
 
 def version_parts(v: str) -> list:
-    return [int(x) for x in re.findall(r"\d+", v)]
+    return [int(x) for x in re.findall(r"[0-9]+", v)]
 
 
 def is_newer(a: str, b: str) -> bool:
@@ -81,7 +83,7 @@ def _need(obj, key, typ, where):
     if v is None:
         raise RulePackError(f"{where}.{key} 不能为 null")
     if typ is int:
-        ok = isinstance(v, int) and not isinstance(v, bool)
+        ok = isinstance(v, int) and not isinstance(v, bool) and abs(v) <= INT64_MAX  # App 的 Int 是 64 位
     elif typ is bool:
         ok = isinstance(v, bool)
     else:
@@ -98,13 +100,13 @@ def _opt(obj, key, typ, where):
 
 
 def _check_date(s, where, allow_datetime):
-    if _DATE_RE.match(s):
+    if _DATE_RE.fullmatch(s):
         try:
             date.fromisoformat(s)
             return
         except ValueError:
             pass
-    elif allow_datetime and _DATETIME_RE.match(s):
+    elif allow_datetime and _DATETIME_RE.fullmatch(s):
         try:
             datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
             return
@@ -128,15 +130,16 @@ def _check_source(s, where):
     if kind not in SOURCE_KINDS:
         raise RulePackError(f"{where}.kind 不认识：{kind!r}")
     _check_date(_need(s, "checked_on", str, where), f"{where}.checked_on", False)
-    if not url or " " in url:
-        raise RulePackError(f"{where}.url 不是合法网址：{url!r}")
+    if not url or not url.isascii() or not url.isprintable() or " " in url:
+        raise RulePackError(f"{where}.url 不是合法网址（只收可打印 ASCII，无空白）：{url!r}")
 
 
 def _is_https_primary(s):
     if not isinstance(s, dict) or s.get("kind") != "primary":
         return False
-    u = urlparse(s.get("url", ""))
-    return u.scheme == "https" and bool(u.hostname)
+    url = s.get("url", "")
+    # App 比较的是原样的 scheme == "https"；urlparse 会把 HTTPS 转小写，所以先要求字面小写前缀
+    return isinstance(url, str) and url.startswith("https://") and bool(urlparse(url).hostname)
 
 
 # ---------- 规则包校验 ----------
@@ -150,7 +153,7 @@ def validate_pack(pack) -> list:
     if schema != SUPPORTED_SCHEMA:
         raise RulePackError(f"schema_version 是 {schema}，App 只支持 {SUPPORTED_SCHEMA}")
     ver = _need(pack, "pack_version", str, "包")
-    if not _VERSION_RE.match(ver):
+    if not _VERSION_RE.fullmatch(ver):
         raise RulePackError(f"pack_version 格式要像 2026.11.20-1：{ver!r}")
     _check_date(_need(pack, "generated_at", str, "包"), "generated_at", True)
     _need(pack, "rules", list, "包")
@@ -176,7 +179,7 @@ def validate_pack(pack) -> list:
 def _check_bulletin(b):
     where = "bulletin"
     month = _need(b, "month", str, where)
-    if not _MONTH_RE.match(month):
+    if not _MONTH_RE.fullmatch(month):
         raise RulePackError(f"bulletin.month 要 yyyy-MM：{month!r}")
     for k in ("filing_chart", "final_action", "dates_for_filing"):
         _opt(b, k, str, where)
@@ -198,7 +201,7 @@ def _check_rule(rule, where):
     if anchor not in ANCHORS:
         raise RulePackError(f"{where}.anchor 不认识：{anchor!r}")
     offsets = _need(rule, "offsets_days", list, where)
-    if not all(isinstance(x, int) and not isinstance(x, bool) for x in offsets):
+    if not all(isinstance(x, int) and not isinstance(x, bool) and abs(x) <= INT64_MAX for x in offsets):
         raise RulePackError(f"{where}.offsets_days 必须全是整数")
     status = _need(rule, "status", str, where)
     if status not in RULE_STATUS:
